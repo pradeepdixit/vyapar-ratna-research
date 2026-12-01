@@ -39,3 +39,9 @@ if (VISHWA_TABLE_XVI_RAW.full[4] !== 'MISSING') throw new Error('Raw Vishwa miss
 const report = getVedhSignal(null, NIFTY200_RESEARCH[0]);
 if (report.prediction !== 'MISSING' || report.confidence !== 'MISSING') throw new Error('Vedh must remain missing without complete source inputs');
 if (report.mappingStatus !== 'EXPLICIT_METADATA') throw new Error('Explicit stock material metadata was not retained');
+import { USER_SUPPLIED_PAGE47_VISHWA, CROSS_SOURCE_TABLE_STATUS, lookupUserSuppliedPage47Vishwa } from '../src/lib/sbcCrossSourceTables';
+assert.equal(USER_SUPPLIED_PAGE47_VISHWA.length, 40);
+assert.equal(lookupUserSuppliedPage47Vishwa('क्रूर','पूर्ण',1).raw, '0 48');
+assert.equal(lookupUserSuppliedPage47Vishwa('सौम्य','पीन',5).raw, '3 45');
+assert.equal(CROSS_SOURCE_TABLE_STATUS.vishwaPada, 'AVAILABLE_USER_SUPPLIED_PAGE_47');
+console.log('PASS: supplied Page 47 exact 40-cell Vishwa table and lookup.');

@@ -21,7 +21,7 @@ export type VedhSignalReport = {
   netVishwa: 'MISSING';
   confidence: 'MISSING';
   status: VedhSignalStatus;
-  sourceStatus: 'INCOMPLETE_SOURCE_TABLES';
+  sourceStatus: 'INCOMPLETE_STOCK_PANCHAK_MAPPING';
   stockSymbol: string;
   mappedMaterial: string[];
   mappingStatus: 'EXPLICIT_METADATA' | 'MISSING MATERIAL MAPPING';
@@ -34,9 +34,9 @@ const PAGES_CITED = [31, 32, 34, 36, 37, 39, 42, 43, 44, 46, 47];
 
 /**
  * Strict browser-side adapter. Existing Swiss positions and SBC geometry are
- * useful evidence, but they do not create a Page-47 Vishwa score. Until the
- * supplied book contains the complete Vishwa/pada table and an explicit stock
- * Panchak mapping, every numeric prediction remains MISSING.
+ * useful evidence, but they do not create a stock-level Page-47 Vishwa score.
+ * The user-supplied Page-47 table is now available; explicit stock Panchak
+ * fields and a source-defined confidence formula are still required.
  */
 export function getVedhSignal(snapshot: AstroSnapshot | null, stock: Nifty200Stock): VedhSignalReport {
   const geometry = snapshot ? vedhas(snapshot, 'all-three') : [];
@@ -49,7 +49,7 @@ export function getVedhSignal(snapshot: AstroSnapshot | null, stock: Nifty200Sto
     netVishwa: 'MISSING',
     confidence: 'MISSING',
     status: geometry.length ? 'GEOMETRY_ONLY' : 'MISSING',
-    sourceStatus: 'INCOMPLETE_SOURCE_TABLES',
+    sourceStatus: 'INCOMPLETE_STOCK_PANCHAK_MAPPING',
     stockSymbol: stock.symbol,
     mappedMaterial,
     mappingStatus: materials.length ? 'EXPLICIT_METADATA' : 'MISSING MATERIAL MAPPING',
@@ -68,7 +68,6 @@ export function getVedhSignal(snapshot: AstroSnapshot | null, stock: Nifty200Sto
       'stock_panchak_mapping',
       'complete_page_34_35_swara_tithi_grid_in_supplied_docx',
       'complete_page_36_37_original_varna_rashi_grid_in_supplied_docx',
-      'page_47_vishwa_pada_table',
       'confidence_formula_not_in_source',
     ],
     pagesCited: PAGES_CITED,

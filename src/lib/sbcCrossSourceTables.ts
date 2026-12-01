@@ -177,10 +177,76 @@ export const VISHWA_TABLE_XVI_RAW: Record<string, readonly string[]> = {
   'quarter': ['15/60', '30/60', '45/60', '0', '15/60', '12/60', '24/60', '36/60', '48/60', '0'],
 };
 
+/**
+ * User-supplied Page 47 table. Values are deliberately preserved as the two
+ * printed fields (degree + kala/minute-like unit), e.g. `1 0` or `0 48`.
+ * No decimal Vishwa score is inferred from the typography. The first axis is
+ * दृष्टि strength; the second axis is the number of affected constituents.
+ */
+export type VishwaStrength = 'पूर्ण' | 'पीन' | 'द्विपाद' | 'एकपाद';
+export type VishwaPlanetClass = 'सौम्य' | 'क्रूर';
+export type ExactVishwaCell = {
+  planetClass: VishwaPlanetClass;
+  strength: VishwaStrength;
+  affectedCount: 1 | 2 | 3 | 4 | 5;
+  first: number;
+  second: number;
+  raw: string;
+  source: 'USER_SUPPLIED_PAGE_47_TABLE';
+};
+
+const PAGE47_ROWS: Record<VishwaPlanetClass, Record<VishwaStrength, readonly [string, string, string, string, string]>> = {
+  सौम्य: {
+    पूर्ण: ['1 0', '2 0', '3 0', '4 0', '5 0'],
+    पीन: ['0 45', '1 30', '2 15', '3 0', '3 45'],
+    द्विपाद: ['0 30', '1 0', '1 30', '2 0', '2 30'],
+    एकपाद: ['0 15', '0 30', '0 45', '1 0', '1 15'],
+  },
+  क्रूर: {
+    पूर्ण: ['0 48', '1 36', '2 24', '3 12', '4 0'],
+    पीन: ['0 36', '1 12', '1 48', '2 24', '3 0'],
+    द्विपाद: ['0 24', '0 48', '1 12', '1 36', '2 0'],
+    एकपाद: ['0 12', '0 24', '0 36', '0 48', '1 0'],
+  },
+};
+
+function exactCell(planetClass: VishwaPlanetClass, strength: VishwaStrength, affectedCount: 1 | 2 | 3 | 4 | 5): ExactVishwaCell {
+  const raw = PAGE47_ROWS[planetClass][strength][affectedCount - 1];
+  const [first, second] = raw.split(' ').map(Number);
+  return { planetClass, strength, affectedCount, first, second, raw, source: 'USER_SUPPLIED_PAGE_47_TABLE' };
+}
+
+export const USER_SUPPLIED_PAGE47_VISHWA: ExactVishwaCell[] = (['सौम्य', 'क्रूर'] as const).flatMap(planetClass =>
+  (['पूर्ण', 'पीन', 'द्विपाद', 'एकपाद'] as const).flatMap(strength =>
+    ([1, 2, 3, 4, 5] as const).map(affectedCount => exactCell(planetClass, strength, affectedCount)),
+  ),
+);
+
+export function lookupUserSuppliedPage47Vishwa(
+  planetClass: VishwaPlanetClass,
+  strength: VishwaStrength,
+  affectedCount: 1 | 2 | 3 | 4 | 5,
+): ExactVishwaCell {
+  return exactCell(planetClass, strength, affectedCount);
+}
+
+/** Required source fields before a stock-level Vishwa signal can be scored. */
+export const STOCK_PANCHAK_DATA_COLLECTION_CONTRACT = {
+  symbol: 'NSE symbol',
+  company: 'company name and source date',
+  material: 'explicit material/commodity, not inferred from ticker',
+  varna: 'source syllable/varna and provenance',
+  nakshatra: 'source nakshatra + pada and provenance',
+  rashi: 'source rashi mapping and provenance',
+  swara: 'source swara mapping and provenance',
+  tithi: 'source tithi mapping and provenance',
+  evidence: 'source page/table/image reference for every field',
+  reviewStatus: 'UNREVIEWED until each field is checked against supplied source',
+} as const;
+
 export const CROSS_SOURCE_TABLE_STATUS = {
   nakshatraPada: 'AVAILABLE_CROSS_SOURCE' as const,
   swaraTithi: 'AVAILABLE_CROSS_SOURCE' as const,
-  vishwaPada: 'MISSING_IN_SUPPLIED_DOCX' as const,
+  vishwaPada: 'AVAILABLE_USER_SUPPLIED_PAGE_47' as const,
   stockPanchak: 'MISSING_UNLESS_EXPLICITLY_PROVIDED' as const,
 };
-
