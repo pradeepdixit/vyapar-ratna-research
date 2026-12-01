@@ -28,3 +28,14 @@ const css=readFileSync('src/styles.css','utf8');assert.ok(css.length>140000&&css
 const idxCss=readFileSync('src/components/MainSubjectIndex.css','utf8');assert.ok(!/^\.book-rule-search/m.test(idxCss),'index CSS must not restyle shared book-rule search');
 const appSrc=readFileSync('src/App.tsx','utf8');const navIds=[...appSrc.split('\n').find(l=>l.includes('const nav='))!.matchAll(/id:'([^']*)',name:/g)].map(m=>m[1]).filter(id=>id!=='subject-index');const idxSrc=readFileSync('src/components/MainSubjectIndex.tsx','utf8');const pageNames=idxSrc.split('\n').find(l=>l.includes('const PAGE_NAMES'))!;for(const id of navIds)assert.ok(id===''?pageNames.includes("'': "):pageNames.includes(id.includes('-')?`'${id}':`:`${id}:`),`Main index links to ${id||'dashboard'}`);
 console.log('PASS: ranges, 361/722 inclusive timestamps, IST conversion, limits, source integrity, all commodity/planet aliases, strict supported predicates, false reference/empty conditions and export rows.');
+
+import { NAKSHATRA_VARNA_ENTRIES, SWARA_TITHI_MAP, VISHWA_TABLE_XVI_RAW } from '../src/lib/sbcCrossSourceTables';
+import { getVedhSignal } from '../src/lib/vedhSignal';
+import { NIFTY200_RESEARCH } from '../src/lib/nifty200';
+
+if (NAKSHATRA_VARNA_ENTRIES.length !== 112) throw new Error(`Expected 112 cross-source cells, got ${NAKSHATRA_VARNA_ENTRIES.length}`);
+if (!SWARA_TITHI_MAP['Ch'] || SWARA_TITHI_MAP['Ch'].tithi !== 'Nanda') throw new Error('Cross-source Swara–Tithi mapping missing');
+if (VISHWA_TABLE_XVI_RAW.full[4] !== 'MISSING') throw new Error('Raw Vishwa missing marker was changed');
+const report = getVedhSignal(null, NIFTY200_RESEARCH[0]);
+if (report.prediction !== 'MISSING' || report.confidence !== 'MISSING') throw new Error('Vedh must remain missing without complete source inputs');
+if (report.mappingStatus !== 'EXPLICIT_METADATA') throw new Error('Explicit stock material metadata was not retained');
