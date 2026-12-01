@@ -1,13 +1,15 @@
 export const SESSION_START = 9 * 60 + 15;
 export const SESSION_COUNT = 361;
-export const MAX_MOON_DIFFERENCE = 1;
+export const PLANET_WEIGHTS = [1.5, 1.5, 1, 1, 1, 0.75, 0.75, 0.75, 0.75] as const;
+export const WEIGHT_TOTAL = PLANET_WEIGHTS.reduce((sum, weight) => sum + weight, 0);
 export const MATCH_PLANETS = [
   ['सूर्य', 'Sun'], ['चंद्रमा', 'Moon'], ['बुध', 'Mercury'], ['गुरु', 'Jupiter'],
   ['मंगल', 'Mars'], ['शुक्र', 'Venus'], ['शनि', 'Saturn'], ['राहु', 'Rahu'], ['केतु', 'Ketu'],
 ] as const;
 export type SessionMinute = { time: string; degrees: number[]; close: number | null; open?: number | null; high?: number | null; low?: number | null };
 export type PlanetNearest = { time: string; degrees: number[]; difference: number };
-export type SessionMatch = { date: string; meanDifference: number; similarity: number; moonDifference: number; planetDifferences: number[]; planetNearest: PlanetNearest[]; minutes: SessionMinute[]; historicalMinutes: SessionMinute[]; bestTargetIndex: number; minuteDifferences: number[] };
+export type ForwardReturn = { horizon: number; value: number | null; fromClose: number | null; toClose: number | null; targetDate: string | null };
+export type SessionMatch = { date: string; meanDifference: number; weightedDifference: number; similarity: number; moonDifference: number; planetDifferences: number[]; planetNearest: PlanetNearest[]; minutes: SessionMinute[]; historicalMinutes: SessionMinute[]; bestTargetIndex: number; minuteDifferences: number[]; forwardReturns?: ForwardReturn[] };
 export type SessionResults = { matches: SessionMatch[]; eligibleDays: number; incompleteDays: number; excludedDays: number; moonRejectedDays: number; scannedRows: number };
 export type HistoricalChunk = { columns: string[]; rows: unknown[][] };
 export type OnlineManifest = { totalRows: number; years: { path: string; rows: number; first: string; last: string }[] };
@@ -49,29 +51,30 @@ export function scoreDay(date: string, historicalMinutes: SessionMinute[], targe
   const minutes: SessionMinute[] = [];
   const minuteDifferences: number[] = [];
   const moonDifferences: number[] = [];
+  const weightedDifferences: number[] = [];
   const filterKeysByMinute: number[][] = [];
   let bestTargetIndex = 0;
   for (let i = 0; i < SESSION_COUNT; i++) {
     if (target[i].length !== 9 || target[i].some(v => !Number.isFinite(v))) throw new Error('Target नौ ग्रह invalid');
-    let bestSum = Infinity, bestMoonDifference = Infinity, bestFilterKey: number[] = [], bestRow = historicalMinutes[0];
+    let bestSum = Infinity, bestWeighted = Infinity, bestMoonDifference = Infinity, bestFilterKey: number[] = [], bestRow = historicalMinutes[0];
     for (const row of historicalMinutes) {
       const moonDifference = circularDifference(target[i][1], row.degrees[1]);
-      if (moonDifference > bestMoonDifference) continue;
       let sum = 0;
-      for (let p = 0; p < 9; p++) sum += circularDifference(target[i][p], row.degrees[p]);
-      // Moon longitude is the anchor. Once equally close, compare Sun,
-      // Mercury, Jupiter and the remaining planets in sign/nakshatra/pada
-      // order. The all-nine sum is only the final tie-breaker.
+      let weighted = 0;
+      for (let p = 0; p < 9; p++) { const distance = circularDifference(target[i][p], row.degrees[p]); sum += distance; weighted += PLANET_WEIGHTS[p] * distance; }
       const candidateKey = filterKey(target[i], row.degrees);
-      if (moonDifference < bestMoonDifference || (moonDifference === bestMoonDifference && (compareFilterKey(candidateKey, bestFilterKey) > 0 || (compareFilterKey(candidateKey, bestFilterKey) === 0 && sum < bestSum)))) {
-        bestMoonDifference = moonDifference; bestFilterKey = candidateKey; bestSum = sum; bestRow = row;
+      // Weighted all-planet distance is the primary score. The source-file
+      // sign/nakshatra/pada key is only a transparent tie-breaker.
+      if (weighted < bestWeighted || (weighted === bestWeighted && (compareFilterKey(candidateKey, bestFilterKey) > 0 || (compareFilterKey(candidateKey, bestFilterKey) === 0 && sum < bestSum)))) {
+        bestMoonDifference = moonDifference; bestFilterKey = candidateKey; bestSum = sum; bestWeighted = weighted; bestRow = row;
       }
     }
-    minutes.push(bestRow); minuteDifferences.push(bestSum / 9);
+    minutes.push(bestRow); minuteDifferences.push(bestSum / 9); weightedDifferences.push(bestWeighted / WEIGHT_TOTAL);
     moonDifferences.push(bestMoonDifference); filterKeysByMinute.push(bestFilterKey);
-    if (moonDifferences[i] < moonDifferences[bestTargetIndex] || (moonDifferences[i] === moonDifferences[bestTargetIndex] && (compareFilterKey(filterKeysByMinute[i], filterKeysByMinute[bestTargetIndex]) > 0 || (compareFilterKey(filterKeysByMinute[i], filterKeysByMinute[bestTargetIndex]) === 0 && minuteDifferences[i] < minuteDifferences[bestTargetIndex])))) bestTargetIndex = i;
+    if (weightedDifferences[i] < weightedDifferences[bestTargetIndex] || (weightedDifferences[i] === weightedDifferences[bestTargetIndex] && (compareFilterKey(filterKeysByMinute[i], filterKeysByMinute[bestTargetIndex]) > 0 || (compareFilterKey(filterKeysByMinute[i], filterKeysByMinute[bestTargetIndex]) === 0 && minuteDifferences[i] < minuteDifferences[bestTargetIndex])))) bestTargetIndex = i;
   }
   const meanDifference = minuteDifferences[bestTargetIndex];
+  const weightedDifference = weightedDifferences[bestTargetIndex];
   const moonDifference = moonDifferences[bestTargetIndex];
   const planetDifferences = target[bestTargetIndex].map((v,p) => circularDifference(v,minutes[bestTargetIndex].degrees[p]));
   // Transparent planet-wise diagnostics. Date ranking above still uses one
@@ -85,12 +88,13 @@ export function scoreDay(date: string, historicalMinutes: SessionMinute[], targe
     }
     return { time: nearest.time, degrees: nearest.degrees, difference };
   });
-  return { date, meanDifference, similarity: 100 * (1 - meanDifference / 180), moonDifference, planetDifferences, planetNearest, minutes, historicalMinutes, bestTargetIndex, minuteDifferences };
+  return { date, meanDifference, weightedDifference, similarity: 100 * (1 - weightedDifference / 180), moonDifference, planetDifferences, planetNearest, minutes, historicalMinutes, bestTargetIndex, minuteDifferences };
 }
 
 export class SessionMatcher {
   private date = '';
   private minutes: SessionMinute[] = [];
+  private dailyCloses = new Map<string, number>();
   readonly result: SessionResults = { matches: [], eligibleDays: 0, incompleteDays: 0, excludedDays: 0, moonRejectedDays: 0, scannedRows: 0 };
   constructor(private targetDate: string, private target: number[][]) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(targetDate) || target.length !== SESSION_COUNT || target.some(r => r.length !== 9 || r.some(v => !Number.isFinite(v)))) throw new Error('Target date/361-minute degrees invalid');
@@ -115,7 +119,9 @@ export class SessionMatcher {
       const time = clock.slice(0,5);
       const degrees = positions.map(p => numberValue(row[p]));
       if (degrees.some(v => v === null || v < 0 || v >= 360)) continue;
-      this.minutes.push({ time, degrees: degrees as number[], open:numberValue(row[ohlc[0]]), high:numberValue(row[ohlc[1]]), low:numberValue(row[ohlc[2]]), close:numberValue(row[ohlc[3]]) });
+      const close = numberValue(row[ohlc[3]]);
+      if (close !== null) this.dailyCloses.set(date, close);
+      this.minutes.push({ time, degrees: degrees as number[], open:numberValue(row[ohlc[0]]), high:numberValue(row[ohlc[1]]), low:numberValue(row[ohlc[2]]), close });
     }
   }
   private flush() {
@@ -125,12 +131,24 @@ export class SessionMatcher {
     this.result.eligibleDays++;
     this.minutes.sort((a,b)=>a.time.localeCompare(b.time));
     const score = scoreDay(this.date, this.minutes, this.target);
-    if (score.moonDifference > MAX_MOON_DIFFERENCE) { this.result.moonRejectedDays++; return; }
     const best = this.result.matches;
-    if (best.length === 10 && (score.meanDifference > best[9].meanDifference || (score.meanDifference === best[9].meanDifference && score.date > best[9].date))) return;
+    if (best.length === 10 && (score.weightedDifference > best[9].weightedDifference || (score.weightedDifference === best[9].weightedDifference && score.date > best[9].date))) return;
     best.push(score);
-    best.sort((a,b)=>a.meanDifference-b.meanDifference || a.date.localeCompare(b.date));
+    best.sort((a,b)=>a.weightedDifference-b.weightedDifference || a.date.localeCompare(b.date));
     if (best.length>10) best.pop();
   }
-  finish() { this.flush(); this.date=''; return this.result; }
+  finish() {
+    this.flush(); this.date='';
+    const dates = [...this.dailyCloses.keys()].sort();
+    for (const match of this.result.matches) {
+      const index = dates.indexOf(match.date);
+      match.forwardReturns = [1, 3, 7].map((horizon) => {
+        const fromClose = this.dailyCloses.get(match.date) ?? null;
+        const targetDate = index >= 0 ? dates[index + horizon] ?? null : null;
+        const toClose = targetDate ? this.dailyCloses.get(targetDate) ?? null : null;
+        return { horizon, fromClose, toClose, targetDate, value: fromClose !== null && toClose !== null && fromClose !== 0 ? ((toClose - fromClose) / fromClose) * 100 : null };
+      });
+    }
+    return this.result;
+  }
 }
