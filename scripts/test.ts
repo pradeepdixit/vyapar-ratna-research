@@ -29,9 +29,10 @@ const idxCss=readFileSync('src/components/MainSubjectIndex.css','utf8');assert.o
 const appSrc=readFileSync('src/App.tsx','utf8');const navIds=[...appSrc.split('\n').find(l=>l.includes('const nav='))!.matchAll(/id:'([^']*)',name:/g)].map(m=>m[1]).filter(id=>id!=='subject-index');const idxSrc=readFileSync('src/components/MainSubjectIndex.tsx','utf8');const pageNames=idxSrc.split('\n').find(l=>l.includes('const PAGE_NAMES'))!;for(const id of navIds)assert.ok(id===''?pageNames.includes("'': "):pageNames.includes(id.includes('-')?`'${id}':`:`${id}:`),`Main index links to ${id||'dashboard'}`);
 console.log('PASS: ranges, 361/722 inclusive timestamps, IST conversion, limits, source integrity, all commodity/planet aliases, strict supported predicates, false reference/empty conditions and export rows.');
 
-import { NAKSHATRA_VARNA_ENTRIES, SWARA_TITHI_MAP, VISHWA_TABLE_XVI_RAW } from '../src/lib/sbcCrossSourceTables';
+import { NAKSHATRA_VARNA_ENTRIES, SWARA_TITHI_MAP, VISHWA_TABLE_XVI_RAW, parsePage47RawPair, validateUserSuppliedPage47Vishwa } from '../src/lib/sbcCrossSourceTables';
 import { getVedhSignal } from '../src/lib/vedhSignal';
 import { NIFTY200_RESEARCH } from '../src/lib/nifty200';
+import { collectStockPanchakRecords } from './collectStockPanchak';
 
 if (NAKSHATRA_VARNA_ENTRIES.length !== 112) throw new Error(`Expected 112 cross-source cells, got ${NAKSHATRA_VARNA_ENTRIES.length}`);
 if (!SWARA_TITHI_MAP['Ch'] || SWARA_TITHI_MAP['Ch'].tithi !== 'Nanda') throw new Error('Cross-source Swara–Tithi mapping missing');
@@ -44,4 +45,13 @@ assert.equal(USER_SUPPLIED_PAGE47_VISHWA.length, 40);
 assert.equal(lookupUserSuppliedPage47Vishwa('क्रूर','पूर्ण',1).raw, '0 48');
 assert.equal(lookupUserSuppliedPage47Vishwa('सौम्य','पीन',5).raw, '3 45');
 assert.equal(CROSS_SOURCE_TABLE_STATUS.vishwaPada, 'AVAILABLE_USER_SUPPLIED_PAGE_47');
+assert.deepEqual(parsePage47RawPair('0 48'), { first: 0, second: 48, raw: '0 48' });
+assert.equal(parsePage47RawPair('1.5'), null);
+assert.deepEqual(validateUserSuppliedPage47Vishwa(), []);
+const panchakRecords = collectStockPanchakRecords();
+assert.equal(panchakRecords.length, 200);
+assert.equal(panchakRecords[0].company.status, 'AVAILABLE');
+assert.equal(panchakRecords[0].material.status, 'AVAILABLE');
+assert.equal(panchakRecords[0].varna.status, 'MISSING');
+assert.equal(panchakRecords.every(record => record.reviewStatus === 'AUTO_METADATA_ONLY'), true);
 console.log('PASS: supplied Page 47 exact 40-cell Vishwa table and lookup.');

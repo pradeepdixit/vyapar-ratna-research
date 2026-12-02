@@ -230,6 +230,37 @@ export function lookupUserSuppliedPage47Vishwa(
   return exactCell(planetClass, strength, affectedCount);
 }
 
+/**
+ * Parse one printed Page 47 pair without assigning an unverified decimal unit.
+ * The two integers are retained as the source's first and second fields.
+ */
+export function parsePage47RawPair(raw: string): { first: number; second: number; raw: string } | null {
+  const match = /^([0-9]+)\s+([0-9]+)$/.exec(raw.trim());
+  if (!match) return null;
+  return { first: Number(match[1]), second: Number(match[2]), raw: raw.trim() };
+}
+
+/** Validate the supplied Page 47 grid, including all 40 coordinates. */
+export function validateUserSuppliedPage47Vishwa(): string[] {
+  const errors: string[] = [];
+  if (USER_SUPPLIED_PAGE47_VISHWA.length !== 40) errors.push(`expected 40 cells, got ${USER_SUPPLIED_PAGE47_VISHWA.length}`);
+  for (const planetClass of ['सौम्य', 'क्रूर'] as const) {
+    for (const strength of ['पूर्ण', 'पीन', 'द्विपाद', 'एकपाद'] as const) {
+      for (const affectedCount of [1, 2, 3, 4, 5] as const) {
+        const cell = USER_SUPPLIED_PAGE47_VISHWA.find(item => item.planetClass === planetClass && item.strength === strength && item.affectedCount === affectedCount);
+        if (!cell) {
+          errors.push(`missing ${planetClass}/${strength}/${affectedCount}`);
+          continue;
+        }
+        const parsed = parsePage47RawPair(cell.raw);
+        if (!parsed || parsed.first !== cell.first || parsed.second !== cell.second) errors.push(`raw pair mismatch ${planetClass}/${strength}/${affectedCount}`);
+        if (cell.source !== 'USER_SUPPLIED_PAGE_47_TABLE') errors.push(`untrusted source ${planetClass}/${strength}/${affectedCount}`);
+      }
+    }
+  }
+  return errors;
+}
+
 /** Required source fields before a stock-level Vishwa signal can be scored. */
 export const STOCK_PANCHAK_DATA_COLLECTION_CONTRACT = {
   symbol: 'NSE symbol',
