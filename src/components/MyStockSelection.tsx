@@ -1,101 +1,98 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { DateTime } from 'luxon';
-import { Clipboard, Check, Download, ExternalLink, Search } from 'lucide-react';
-import type { AstroSnapshot } from '../lib/astro';
-import type { BookData, BookRule } from '../lib/rules';
-import { matchingRules } from '../lib/rules';
-import { NIFTY200_RESEARCH, NIFTY200_SOURCE, NIFTY200_SOURCE_DATE, type Nifty200Stock } from '../lib/nifty200';
-import { downloadBlob } from '../lib/export';
-import { getVedhSignal, type VedhSignalReport } from '../lib/vedhSignal';
-import { CROSS_SOURCE_SBC_PROVENANCE, NAKSHATRA_VARNA_ENTRIES, USER_SUPPLIED_PAGE47_VISHWA, STOCK_PANCHAK_DATA_COLLECTION_CONTRACT } from '../lib/sbcCrossSourceTables';
+import { Download, Play, Square } from 'lucide-react';
+import { calculateAstro, NAKSHATRAS, RASHIS, type AstroSnapshot } from '../lib/astro';
+import { angleDistance, matchingRules, type BookData } from '../lib/rules';
+import { vedhas } from '../lib/sbc';
+import { exportRows } from '../lib/export';
+import type { Location } from './LocationFields';
 
-const periods = [
-  { key:'क्षणिक', label:'मिनट / क्षणिक' },
-  { key:'दैनिक', label:'दैनिक' },
-  { key:'साप्ताहिक', label:'साप्ताहिक' },
-  { key:'पाक्षिक', label:'पाक्षिक' },
-  { key:'मासिक', label:'मासिक' },
-  { key:'वार्षिक', label:'वार्षिक' },
-  { key:'ऋतु-आधारित', label:'ऋतु-आधारित' },
-  { key:'अनिर्दिष्ट', label:'अनिर्दिष्ट' },
-];
-
-const PANCHAK_AUDIT_FIELDS = Object.entries(STOCK_PANCHAK_DATA_COLLECTION_CONTRACT);
-
-type StockRow = Nifty200Stock & {
-  rules: BookRule[];
-  activeRules: BookRule[];
-  activeUp: number;
-  activeDown: number;
-  activeMixed: number;
-  periodActiveCounts: Record<string,number>;
-  periodCounts: Record<string,number>;
-  vedh: VedhSignalReport;
-};
-
-function stockRows(data: BookData, snapshot: AstroSnapshot|null, selectedPeriod: string): StockRow[] {
-  return NIFTY200_RESEARCH.map(stock => {
-    const rules = data.rules.filter(rule => stock.tags.some(tag => rule.commodities.includes(tag)));
-    const activeRules = snapshot ? matchingRules(rules, snapshot) : [];
-    const periodCounts = Object.fromEntries(periods.map(period => [period.key, rules.filter(rule => rule.timeframe===period.key).length]));
-    const periodActiveCounts = Object.fromEntries(periods.map(period => [period.key, activeRules.filter(rule => rule.timeframe===period.key).length]));
-    return {
-      ...stock,
-      rules,
-      activeRules,
-      activeUp: activeRules.filter(rule=>rule.signal==='तेजी').length,
-      activeDown: activeRules.filter(rule=>rule.signal==='मंदी').length,
-      activeMixed: activeRules.filter(rule=>rule.signal!=='तेजी'&&rule.signal!=='मंदी').length,
-      periodActiveCounts,
-      periodCounts,
-      vedh: getVedhSignal(snapshot, stock),
-    };
-  }).sort((a,b)=>{
-    const activeA=selectedPeriod ? a.periodActiveCounts[selectedPeriod] : a.activeRules.length;
-    const activeB=selectedPeriod ? b.periodActiveCounts[selectedPeriod] : b.activeRules.length;
-    const totalA=selectedPeriod ? a.periodCounts[selectedPeriod] : a.rules.length;
-    const totalB=selectedPeriod ? b.periodCounts[selectedPeriod] : b.rules.length;
-    return activeB-activeA||totalB-totalA||b.activeRules.length-a.activeRules.length||a.name.localeCompare(b.name);
-  });
+type Props = { data: BookData; snapshot: AstroSnapshot | null; location: Location };
+type Sample = { iso: string; snapshot: AstroSnapshot; events: EventRow[] };
+type EventRow = { time: string; kind: string; title: string; detail: string; priority: number };
+const PLANETS = ['सूर्य','चंद्रमा','मंगल','बुध','गुरु','शुक्र','शनि','राहु','केतु'];
+const localInput = (iso: string, zone: string) => DateTime.fromISO(iso).setZone(zone).toFormat("yyyy-MM-dd'T'HH:mm");
+const displayTime = (iso: string, zone: string) => DateTime.fromISO(iso).setZone(zone).toFormat('dd MMM yyyy · HH:mm');
+const signedDelta = (a: number, b: number) => { const d = (a - b + 540) % 360 - 180; return d; };
+function planetName(snapshot: AstroSnapshot, name: string) { return snapshot.planets.find(p => p.name === name); }
+function eventsFor(previous: Sample | undefined, current: AstroSnapshot, zone: string, data: BookData): EventRow[] {
+  if (!previous) return [{ time: displayTime(current.iso, zone), kind: 'SESSION START', title: 'पहला minute sample', detail: 'इस समय के 9 ग्रहों का पूरा snapshot तैयार है।', priority: 1 }];
+  const out: EventRow[] = [];
+  const time = displayTime(current.iso, zone);
+  for (const name of PLANETS) {
+    const now = planetName(current, name), before = planetName(previous.snapshot, name);
+    if (!now || !before) continue;
+    const changes: string[] = [];
+    if (now.sign !== before.sign) changes.push(`राशि ${RASHIS[before.sign]} → ${RASHIS[now.sign]}`);
+    if (now.nakshatra !== before.nakshatra) changes.push(`नक्षत्र ${NAKSHATRAS[before.nakshatra]} → ${NAKSHATRAS[now.nakshatra]}`);
+    else if (now.pada !== before.pada) changes.push(`पाद ${before.pada} → ${now.pada}`);
+    if (now.retrograde !== before.retrograde) changes.push(now.retrograde ? 'वक्री शुरू' : 'मार्गी शुरू');
+    if (changes.length) out.push({ time, kind: 'PLANET CHANGE', title: `${name} में परिवर्तन`, detail: changes.join(' · '), priority: 5 });
+    const delta = signedDelta(now.longitude, before.longitude);
+    if (Math.abs(delta) >= 0.02) out.push({ time, kind: 'MOVE', title: `${name} का minute move`, detail: `${before.longitude.toFixed(6)}° → ${now.longitude.toFixed(6)}° · ${delta >= 0 ? '+' : ''}${delta.toFixed(6)}°`, priority: 2 });
+  }
+  for (let i = 0; i < PLANETS.length; i++) for (let j = i + 1; j < PLANETS.length; j++) {
+    const a = planetName(current, PLANETS[i]), b = planetName(current, PLANETS[j]), pa = planetName(previous.snapshot, PLANETS[i]), pb = planetName(previous.snapshot, PLANETS[j]);
+    if (!a || !b || !pa || !pb) continue;
+    const nowAngle = angleDistance(a.longitude, b.longitude), oldAngle = angleDistance(pa.longitude, pb.longitude);
+    if (nowAngle <= 3 && oldAngle > 3) out.push({ time, kind: 'CONJUNCTION', title: `${a.name} — ${b.name} युति बनी`, detail: `angular distance ${nowAngle.toFixed(6)}°`, priority: 10 });
+    else if (nowAngle <= 1 && Math.abs(nowAngle - oldAngle) >= 0.001) out.push({ time, kind: 'CLOSE ANGLE', title: `${a.name} — ${b.name} निकट कोण`, detail: `${oldAngle.toFixed(6)}° → ${nowAngle.toFixed(6)}°`, priority: 4 });
+  }
+  const oldVedha = vedhas(previous.snapshot, 'all-three').length, newVedha = vedhas(current, 'all-three').length;
+  if (oldVedha !== newVedha) out.push({ time, kind: 'SBC CHANGE', title: 'SBC वेध count बदला', detail: `${oldVedha} → ${newVedha} geometric vedha`, priority: 8 });
+  const oldRules = matchingRules(data.rules, previous.snapshot).length, newRules = matchingRules(data.rules, current).length;
+  if (oldRules !== newRules) out.push({ time, kind: 'BOOK RULE', title: 'Active book-rule count बदला', detail: `${oldRules} → ${newRules} computable rules`, priority: 7 });
+  return out;
 }
-
-function signal(row:StockRow, snapshot:AstroSnapshot|null, selectedPeriod:string) {
-  if (!snapshot) return {label:'समय लागू करें', className:'watch'};
-  const active = selectedPeriod ? row.activeRules.filter(rule=>rule.timeframe===selectedPeriod) : row.activeRules;
-  const up=active.filter(rule=>rule.signal==='तेजी').length;
-  const down=active.filter(rule=>rule.signal==='मंदी').length;
-  const mixed=active.filter(rule=>rule.signal!=='तेजी'&&rule.signal!=='मंदी').length;
-  if (!active.length) return {label:'इस अवधि में active rule नहीं', className:'none'};
-  if (up>down && up>=mixed) return {label:'तेजी संकेत', className:'up'};
-  if (down>up && down>=mixed) return {label:'मंदी संकेत', className:'down'};
-  return {label:'मिश्र संकेत', className:'mixed'};
+function planetLine(snapshot: AstroSnapshot, name: string) {
+  const p = planetName(snapshot, name);
+  return p ? `${p.longitude.toFixed(6)}° · ${RASHIS[p.sign]} · ${NAKSHATRAS[p.nakshatra]}-${p.pada}${p.retrograde ? ' · वक्री' : ' · मार्गी'}` : '—';
 }
-
-export default function MyStockSelection({data,snapshot,zone}:{data:BookData;snapshot:AstroSnapshot|null;zone:string}) {
- const [query,setQuery]=useState('');
- const [group,setGroup]=useState('सभी समूह');
- const [period,setPeriod]=useState('');
- const [onlyActive,setOnlyActive]=useState(false);
- const [copied,setCopied]=useState(false);
- const ranked=useMemo(()=>stockRows(data,snapshot,period),[data,snapshot,period]);
- const groups=useMemo(()=>['सभी समूह',...new Set(ranked.map(x=>x.group))],[ranked]);
- const rows=ranked.filter(row=>{
-   const q=!query||`${row.symbol} ${row.name} ${row.industry} ${row.group} ${row.element} ${row.tags.join(' ')} ${row.business}`.toLowerCase().includes(query.toLowerCase());
-   return q&&(group==='सभी समूह'||row.group===group)&&(!period||row.periodCounts[period]>0)&&(!onlyActive||(period?row.periodActiveCounts[period]>0:row.activeRules.length>0));
- });
- const copy=async()=>{const header=['Rank','Symbol','Company','Industry','Research group','Material tags','Minute rules','Daily rules','Weekly rules','Monthly rules','Active rules','Active signal','Rule duration'];const body=rows.map((row,index)=>{const s=signal(row,snapshot,period);return [index+1,row.symbol,row.name,row.industry,row.group,row.tags.join(' | '),row.periodCounts['क्षणिक'],row.periodCounts['दैनिक'],row.periodCounts['साप्ताहिक'],row.periodCounts['मासिक'],row.activeRules.length,s.label,row.activeRules[0]?.timeframe||'—'].join('\t');}).join('\n');try{await navigator.clipboard.writeText(`${header.join('\t')}\n${body}`);setCopied(true);window.setTimeout(()=>setCopied(false),2200);}catch{setCopied(false);}};
- const selectedPeriodLabel=periods.find(item=>item.key===period)?.label||'सभी अवधि';
- const download=()=>downloadBlob(JSON.stringify(rows.map((row,index)=>({...row,rank:index+1,rules:row.rules.map(r=>({id:r.id,title:r.title,timeframe:r.timeframe,signal:r.signal}),),activeRules:row.activeRules.map(r=>({id:r.id,title:r.title,timeframe:r.timeframe,signal:r.signal}))})),null,2),'my-stock-selection-list.json','application/json');
- return <>
-  <div className="page-heading"><div><div className="eyebrow">MY STOCK SELECTION LIST · NIFTY 200</div><h1>My Stock Selection List</h1><p>NIFTY 200 के सभी 200 shares को official industry, company-business lens और पुस्तक के पदार्थ-tags से जोड़कर अलग-अलग research किया गया है।</p></div><div className="button-row"><button className="button secondary" onClick={()=>void copy()}>{copied?<Check size={16}/>:<Clipboard size={16}/>} {copied?'Copied':'Copy list'}</button><a className="button quiet" href="#analysis">समय-सीमा Analysis</a><button className="button secondary" onClick={download}><Download size={16}/> Download</button></div></div>
-  <section className="panel stock-list-intro"><div><h2>कंपनी से पदार्थ तक mapping</h2><p>उदाहरण: steel company में लोहा/धातु/खनिज, cable company में ताँबा/विद्युत, pharma company में औषधि और automobile company में मोटर/वाहन/मशीनरी tags आते हैं। Official industry source रखा गया है; जहाँ company-specific product focus स्पष्ट है वहाँ product override दिया गया है, और बाकी rows को industry-level broad mapping के रूप में label किया गया है।</p></div><a className="button quiet small" href={NIFTY200_SOURCE} target="_blank" rel="noreferrer">Official NIFTY 200 CSV <ExternalLink size={14}/></a></section>
-  <section className="panel vedh-contract-panel"><div><div className="eyebrow">LIVE SBC RULES · PAGE 47</div><h2>SBC live geometry और Page 47 table उपलब्ध</h2><p>इस page पर चुने हुए date-time के live ग्रहों से SBC geometry, वेध count और book-rule matching दिखते हैं। आपके Page 47 के 40 exact cells भी source-preserved हैं। हर stock का numeric Panchak/Vishwa score तभी निकलेगा जब उसके source-backed Panchak fields मिलें; बिना evidence कोई score नहीं गढ़ा गया है।</p><small className="vedh-provenance">{CROSS_SOURCE_SBC_PROVENANCE} · {NAKSHATRA_VARNA_ENTRIES.length} Nakshatra×Pada cells · {USER_SUPPLIED_PAGE47_VISHWA.length} Page 47 cells · status: USER-SUPPLIED</small><div className="page47-table-wrap"><table><thead><tr><th>दृष्टि</th><th>सौम्य 1–5</th><th>क्रूर 1–5</th></tr></thead><tbody>{(['पूर्ण','पीन','द्विपाद','एकपाद'] as const).map(strength=><tr key={strength}><td><strong>{strength}</strong></td><td>{USER_SUPPLIED_PAGE47_VISHWA.filter(x=>x.planetClass==='सौम्य'&&x.strength===strength).map(x=>x.raw).join(' · ')}</td><td>{USER_SUPPLIED_PAGE47_VISHWA.filter(x=>x.planetClass==='क्रूर'&&x.strength===strength).map(x=>x.raw).join(' · ')}</td></tr>)}</tbody></table></div><details className="panchak-contract"><summary>Stock Panchak source audit खोलें</summary><p className="audit-note">यह audit केवल source completeness दिखाता है; इसे live SBC geometry समझकर न पढ़ें। Material tags और 27 geometry relations अलग live layers हैं।</p><ul>{PANCHAK_AUDIT_FIELDS.map(([key,value])=><li key={key}><strong>{key}:</strong> source field अभी उपलब्ध नहीं · {value}</li>)}</ul></details></div><div className="vedh-contract-status sbc-live-status"><strong>LIVE SBC</strong><span>geometry, वेध और Page 47 table उपलब्ध</span></div></section>
-  <section className={`panel stock-calc-banner ${snapshot?'calculated':'pending'}`}><div><strong>{snapshot?'इस समय की गणना पूरी':'पहले date/time लागू करें'}</strong><p>{snapshot?`Calculation time: ${DateTime.fromISO(snapshot.iso).setZone(zone).toFormat('dd MMM yyyy · HH:mm')} · ${zone} local time; इस समय के ग्रहों से rules फिर चलाये गये हैं।`:'ऊपर “गणना का समय” में तारीख और समय डालकर “गणना करें” दबाएँ। उसके बाद active rules और stock ranking बदलेंगे।'}</p></div><span>{snapshot?'LIVE SNAPSHOT':'WAITING FOR CALCULATION'}</span></section>
-  <div className="stats-grid stock-list-stats"><div className="stat"><span>कुल shares</span><strong>{ranked.length}</strong><small>NIFTY 200 · {NIFTY200_SOURCE_DATE}</small></div><div className="stat"><span>दिख रहे हैं</span><strong>{rows.length}</strong><small>filters के बाद</small></div><div className="stat"><span>इस समय active</span><strong>{ranked.filter(r=>period?r.periodActiveCounts[period]>0:r.activeRules.length>0).length}</strong><small>{snapshot?'selected calculation time':'समय लागू करें'}</small></div><div className="stat"><span>कुल book rules</span><strong>{ranked.reduce((n,r)=>n+r.rules.length,0).toLocaleString('en-IN')}</strong><small>material tags से matched</small></div></div>
-  <section className="panel stock-filters"><label className="search-field"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="company, symbol, पदार्थ या business खोजें…"/></label><label>Research group<select value={group} onChange={e=>setGroup(e.target.value)}>{groups.map(x=><option key={x}>{x}</option>)}</select></label><label>Rule अवधि<select value={period} onChange={e=>setPeriod(e.target.value)}><option value="">सभी अवधि</option>{periods.map(x=><option key={x.key} value={x.key}>{x.label}</option>)}</select></label><label className="check-filter"><input type="checkbox" checked={onlyActive} onChange={e=>setOnlyActive(e.target.checked)}/> केवल अभी active</label></section>
-  <div className="results-line"><span><strong>{rows.length}</strong> shares listed · <strong>{selectedPeriodLabel}</strong></span><span className="muted">{period?`${selectedPeriodLabel} में सबसे अधिक active rules पहले`:'सभी अवधि में active rules पहले'} · selected date/time से re-calculate</span></div>
-  <section className="stock-selection-grid">{rows.map((row,index)=>{const s=signal(row,snapshot,period);const activeForDisplay=period?row.activeRules.filter(rule=>rule.timeframe===period):row.activeRules;const shownRules=activeForDisplay.length?activeForDisplay.slice(0,3):row.rules.filter(rule=>!period||rule.timeframe===period).slice(0,2);return <article className={`stock-selection-card ${activeForDisplay.length?'stock-active':''}`} key={row.symbol}><div className="stock-card-head"><span className="stock-rank">#{index+1}</span><div><h2>{row.name}</h2><span className="mono stock-symbol">{row.symbol} · {row.industry}</span></div><strong className={`stock-signal ${s.className}`}>{s.label}</strong></div><p className="stock-business"><strong>Company focus:</strong> {row.business}</p><div className="stock-meta"><span><b>Group</b>{row.group}</span><span><b>तत्व lens</b>{row.element}</span></div><div className="tag-row stock-tags">{row.tags.map(tag=><span className="tag commodity" key={tag}>{tag}</span>)}</div><div className="stock-vedh-audit"><div><b>SBC live rule layer</b><strong className="sbc-live-label">LIVE GEOMETRY</strong></div><div><b>SBC geometry</b><strong>{row.vedh.breakdown.length} वेध</strong></div><div><b>Mapped material</b><span>{row.vedh.mappingStatus==='EXPLICIT_METADATA'?row.vedh.mappedMaterial.slice(0,4).join(' · '):'MISSING MATERIAL MAPPING'}</span></div><small>Page 47: 40 exact cells available · SBC geometry: live · live source layer active</small></div><div className="stock-period-grid">{periods.slice(0,7).map(p=><div key={p.key}><b>{p.label}</b><strong>{row.periodCounts[p.key]||0}</strong></div>)}</div><div className="stock-rules"><h3>{activeForDisplay.length?'अभी लागू rules':'Matched book rules'}</h3>{shownRules.length?shownRules.map(rule=><div className="stock-rule" key={rule.id}><div><strong>{rule.signal} · {rule.title}</strong><small>{rule.id} · {rule.timeframe} · {activeForDisplay.includes(rule)?'इस समय शर्त पूरी':'पुस्तक mapping'}</small></div><span>{activeForDisplay.includes(rule)?'अगली गणना में बदलने तक':`अवधि: ${rule.timeframe}`}</span></div>):<p>{period?`${selectedPeriodLabel} अवधि में इस समय encoded active rule नहीं मिला।`: 'इस समय इस stock के लिए encoded active rule नहीं मिला।'} अवधि filters और मूल नियम library में देखें।</p>}</div></article>;})}</section>
-  {!rows.length&&<div className="empty"><h3>कोई share नहीं मिला</h3><p>Company, symbol, पदार्थ या group बदलकर खोजें।</p></div>}
-  <section className="panel stock-list-method"><h2>इस page पर prediction कैसे पढ़ें?</h2><p>हर card में मिनट/क्षणिक, दैनिक, साप्ताहिक, पाक्षिक, मासिक और वार्षिक book-rule counts अलग हैं। कोई अवधि चुनने पर उसी अवधि के active rules की संख्या से descending ranking होती है—सबसे अधिक लागू rules वाला share सबसे ऊपर आता है। Selected date-time पर computable rules active होने पर card ऊपर आता है और तेजी/मंदी/मिश्र signal दिखाता है। “अगली गणना में बदलने तक” का अर्थ है कि exact end timestamp अगले sample/range analysis से निकलेगा; इसे fixed market-price prediction न समझें।</p></section>
- </>;
+export default function MyStockSelection({ data, snapshot, location }: Props) {
+  const defaultStart = snapshot ? localInput(snapshot.iso, location.zone) : DateTime.now().setZone(location.zone).startOf('day').set({ hour: 9, minute: 15 }).toFormat("yyyy-MM-dd'T'HH:mm");
+  const defaultEnd = DateTime.fromISO(defaultStart, { zone: location.zone }).set({ hour: 15, minute: 15 }).toFormat("yyyy-MM-dd'T'HH:mm");
+  const [date, setDate] = useState(defaultStart.slice(0, 10));
+  const [startTime, setStartTime] = useState('09:15');
+  const [endTime, setEndTime] = useState('15:15');
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [selected, setSelected] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState('');
+  const [error, setError] = useState('');
+  const run = useRef(0);
+  const stop = useRef(false);
+  const calculate = async () => {
+    const start = DateTime.fromISO(`${date}T${startTime}`, { zone: location.zone });
+    const end = DateTime.fromISO(`${date}T${endTime}`, { zone: location.zone });
+    if (!start.isValid || !end.isValid || end.toMillis() < start.toMillis()) { setError('Date और start/end time सही भरें।'); return; }
+    const count = Math.floor((end.toMillis() - start.toMillis()) / 60000) + 1;
+    if (count > 1441) { setError('एक session में अधिकतम 1,441 minute रखें।'); return; }
+    const id = ++run.current; stop.current = false; setBusy(true); setError(''); setSamples([]); setSelected(0); setProgress(`0 / ${count} minute`);
+    const out: Sample[] = [];
+    try {
+      for (let i = 0; i < count; i++) {
+        if (stop.current || id !== run.current) return;
+        const t = start.plus({ minutes: i });
+        const astro = await calculateAstro(t.toJSDate(), location.lat, location.lon, location.zone);
+        const sample: Sample = { iso: astro.iso, snapshot: astro, events: [] };
+        sample.events = eventsFor(out.at(-1), astro, location.zone, data);
+        out.push(sample);
+        if (i % 5 === 0) { setProgress(`${i + 1} / ${count} minute · ${t.toFormat('dd MMM HH:mm')}`); await new Promise(resolve => setTimeout(resolve, 0)); }
+      }
+      setSamples(out); setProgress(`गणना पूरी · ${count} minute samples`);
+    } catch (e) { if (id === run.current) setError(e instanceof Error ? e.message : String(e)); }
+    finally { if (id === run.current) setBusy(false); }
+  };
+  const allEvents = useMemo(() => samples.flatMap(sample => sample.events).sort((a, b) => b.priority - a.priority || a.time.localeCompare(b.time)), [samples]);
+  const active = samples[selected];
+  const download = () => exportRows(samples.flatMap(sample => PLANETS.map(name => { const p = planetName(sample.snapshot, name); return { समय: displayTime(sample.iso, location.zone), ग्रह: name, निरयन_डिग्री: p?.longitude.toFixed(8) ?? '', राशि: p ? RASHIS[p.sign] : '', नक्षत्र: p ? NAKSHATRAS[p.nakshatra] : '', पाद: p?.pada ?? '', गति: p?.retrograde ? 'वक्री' : 'मार्गी', परिवर्तन: sample.events.map(e => `${e.kind}: ${e.title}`).join(' · ') }; })), 'minute-planet-research', 'xlsx');
+  return <><div className="page-heading"><div><div className="eyebrow">MINUTE-WISE PLANET RESEARCH · 09:15–15:15</div><h1>My Stock Selection List</h1><p>अब यह page stock ranking नहीं है। चुने हुए date और समय में हर minute के 9 ग्रह, उनका छोटा movement, युति, SBC बदलाव और book-rule change research करें।</p></div><button className="button secondary" onClick={download} disabled={!samples.length}><Download size={16}/> Excel डाउनलोड</button></div>
+    <section className="panel minute-research-controls"><div className="section-title"><div><h2>1-minute ग्रह timeline</h2><p className="note">Default session 09:15 AM से 03:15 PM तक है। Date, start time और end time बदलकर फिर गणना करें। दोनों endpoints शामिल हैं।</p></div><span className="tag">हर 1 minute · {location.name}</span></div><div className="intraday-inputs"><label>तारीख<input type="date" value={date} onChange={e => setDate(e.target.value)}/></label><label>शुरुआती समय<input type="time" value={startTime} onChange={e => setStartTime(e.target.value)}/></label><label>अंतिम समय<input type="time" value={endTime} onChange={e => setEndTime(e.target.value)}/></label><button className="button primary" onClick={() => void calculate()} disabled={busy}><Play size={16}/>{busy ? 'गणना चल रही है…' : '1-minute गणना करें'}</button>{busy && <button className="button" onClick={() => { stop.current = true; run.current++; setBusy(false); setProgress('गणना रोक दी गई।'); }}><Square size={16}/>रोकें</button>}</div>{progress && <div className="progress-wrap"><div className="progress-label"><span>{progress}</span><span>{location.zone}</span></div><progress value={samples.length} max={Math.max(samples.length, 1)}/></div>}{error && <div className="notice error">{error}</div>}</section>
+    {!samples.length && !busy && <div className="empty"><h3>Date और time range देकर गणना शुरू करें</h3><p>हर minute पर Swiss Ephemeris · Lahiri से 9 ग्रहों का snapshot बनेगा।</p></div>}
+    {samples.length > 0 && <><section className="panel minute-event-panel"><div className="section-title"><div><div className="eyebrow">EVENTS FIRST</div><h2>सबसे महत्वपूर्ण बदलाव / युति सबसे ऊपर</h2></div><span className="tag">{allEvents.length} events · {samples.length} minutes</span></div>{allEvents.length ? <div className="minute-events">{allEvents.slice(0, 60).map((event, index) => <article className={`minute-event priority-${event.priority}`} key={`${event.time}-${event.kind}-${index}`}><strong>{event.kind}</strong><h3>{event.title}</h3><span>{event.time}</span><p>{event.detail}</p></article>)}</div> : <p className="note">इस range में कोई discrete ग्रह-परिवर्तन या नई युति detect नहीं हुई; नीचे हर minute का continuous movement उपलब्ध है।</p>}</section>
+      <section className="panel"><div className="section-title"><h2>पूरी 1-minute list</h2><span className="tag">{samples.length} rows · selected {displayTime(active!.iso, location.zone)}</span></div><div className="minute-timeline"><input type="range" min="0" max={samples.length - 1} value={selected} onChange={e => setSelected(Number(e.target.value))}/><select value={selected} onChange={e => setSelected(Number(e.target.value))}>{samples.map((sample, index) => <option key={sample.iso} value={index}>{displayTime(sample.iso, location.zone)}{sample.events.length ? ` · ${sample.events.length} event` : ''}</option>)}</select></div><div className="table-scroll"><table className="minute-summary-table"><thead><tr><th>#</th><th>समय</th>{PLANETS.map(name => <th key={name}>{name}</th>)}<th>Event</th></tr></thead><tbody>{samples.map((sample, index) => <tr className={sample.events.length ? 'minute-event-row' : ''} key={sample.iso}><td>{index + 1}</td><td className="mono"><button className="text-button" onClick={() => setSelected(index)}>{displayTime(sample.iso, location.zone)}</button></td>{PLANETS.map(name => <td key={name}>{planetLine(sample.snapshot, name)}</td>)}<td>{sample.events.map(event => <div key={event.kind + event.title}><strong>{event.kind}</strong><br/><small>{event.title}</small></div>)}</td></tr>)}</tbody></table></div></section>
+      <section className="panel"><div className="section-title"><h2>चुने हुए minute का पूरा ग्रह snapshot</h2><span className="tag">{displayTime(active!.iso, location.zone)}</span></div><div className="table-scroll"><table><thead><tr><th>ग्रह</th><th>निरयन degree</th><th>राशि</th><th>नक्षत्र</th><th>पाद</th><th>गति</th><th>speed</th></tr></thead><tbody>{active!.snapshot.planets.slice(0, 9).map(planet => <tr key={planet.name}><td><strong>{planet.name}</strong></td><td className="mono">{planet.longitude.toFixed(8)}°</td><td>{RASHIS[planet.sign]}</td><td>{NAKSHATRAS[planet.nakshatra]}</td><td>{planet.pada}</td><td>{planet.retrograde ? 'वक्री' : 'मार्गी'}</td><td className="mono">{planet.speed.toFixed(8)}°/day</td></tr>)}</tbody></table></div></section>
+      <section className="panel"><div className="section-title"><h2>चुने minute के ग्रह-ग्रह कोण</h2><span className="tag">36 pairs</span></div><div className="angle-grid">{PLANETS.flatMap((a, i) => PLANETS.slice(i + 1).map(b => ({ a, b, angle: angleDistance(planetName(active!.snapshot, a)!.longitude, planetName(active!.snapshot, b)!.longitude) }))).sort((a, b) => a.angle - b.angle).map(pair => <div key={pair.a + pair.b}><strong>{pair.a} — {pair.b}</strong><span>{pair.angle.toFixed(6)}°</span></div>)}</div></section>
+    </>}
+  </>;
 }
