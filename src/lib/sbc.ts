@@ -132,6 +132,30 @@ export function nakshatra28(longitude: number): number {
   return 0;
 }
 
+export type SbcPositionDetail = {
+  nakshatra: string;
+  start: number;
+  end: number;
+  span: number;
+  within: number;
+  withinPercent: number;
+  distanceToStart: number;
+  distanceToEnd: number;
+};
+
+/** Exact position inside the SBC interval, including the unequal Abhijit span. */
+export function sbcPositionDetail(longitude: number): SbcPositionDetail {
+  const value = normalizeLongitude(longitude);
+  const index = nakshatra28(value);
+  const start = SBC_BOUNDARIES[index];
+  const end = index + 1 < SBC_BOUNDARIES.length ? SBC_BOUNDARIES[index + 1] : 360;
+  const span = end - start;
+  const within = value - start;
+  return { nakshatra: SBC_NAKSHATRAS[index], start, end, span, within,
+    withinPercent: span ? (within / span) * 100 : 0,
+    distanceToStart: within, distanceToEnd: end - value };
+}
+
 type Geometry = "forward" | "opposite" | "backward";
 export type SbcDirection = "वाम" | "सम्मुख" | "दक्षिण";
 export type SbcKind = "benefic" | "malefic" | "mixed";
