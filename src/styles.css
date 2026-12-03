@@ -1666,3 +1666,42 @@ svg text { fill:#000000 !important; }
 .sbc-exact-pdf { isolation:isolate; }
 .sbc-exact-pdf .sbc-pdf-template { display:block; position:absolute; inset:52px 2%; width:96%; height:calc(100% - 104px); object-fit:contain; opacity:.075; filter:grayscale(1) contrast(1.25); pointer-events:none; z-index:0; }
 .sbc-exact-pdf > *:not(.sbc-pdf-template) { position:relative; z-index:1; }
+
+/* SBC-only high-contrast pass: prevents theme/highlighter rules from fading Hindi text. */
+.sbc-page { color:#111827; background:#ffffff; }
+.sbc-page, .sbc-page * { text-shadow:none !important; }
+.sbc-page h1,.sbc-page h2,.sbc-page h3,.sbc-page h4,.sbc-page strong,.sbc-page b { color:#0b1833; }
+.sbc-page p,.sbc-page .note,.sbc-page small,.sbc-page .eyebrow,.sbc-page label,.sbc-page dt,.sbc-page dd,.sbc-page span,.sbc-page em { color:#172033; opacity:1 !important; }
+.sbc-page .eyebrow,.sbc-page .sbc-kicker { color:#123f82 !important; font-weight:950; }
+.sbc-page .page-heading p,.sbc-page .note,.sbc-page .section-explainer { color:#172033 !important; font-weight:700; }
+.sbc-page .panel { color:#111827; background:#ffffff; }
+.sbc-page input,.sbc-page select,.sbc-page textarea { color:#111827 !important; background:#ffffff !important; border-color:#22314d !important; opacity:1 !important; }
+.sbc-page input::placeholder { color:#46536a !important; opacity:1 !important; }
+.sbc-page .button,.sbc-page .text-button,.sbc-page summary { color:#102a5d !important; opacity:1 !important; font-weight:900; }
+.sbc-page .button.primary { color:#ffffff !important; background:#123f82 !important; }
+.sbc-page .button.secondary,.sbc-page .text-button { color:#102a5d !important; background:#ffffff !important; border-color:#234d8c !important; }
+.sbc-page table { color:#111827; }
+.sbc-page th { color:#ffffff !important; background:#183b73 !important; border-color:#101b30 !important; font-weight:950; }
+.sbc-page td { color:#111827 !important; background:#ffffff !important; border-color:#71809a !important; font-weight:700; }
+.sbc-page tr:nth-child(even) td { background:#f3f6fb !important; }
+.sbc-page .sbc-command-center { color:#111827; }
+.sbc-page .sbc-command-center p,.sbc-page .sbc-command-head p { color:#1b2a43 !important; }
+.sbc-page .sbc-transit-clock span,.sbc-page .sbc-transit-clock small { color:#263b5d !important; }
+.sbc-page .sbc-transit-clock strong { color:#0b3477 !important; }
+.sbc-page .sbc-legend-strip,.sbc-page .sbc-legend-strip span,.sbc-page .sbc-legend-title { color:#13233e !important; }
+.sbc-page .sbc-planet-card { color:#111827 !important; background:#ffffff !important; border-color:#6680ac !important; }
+.sbc-page .sbc-planet-card strong,.sbc-page .sbc-planet-card b,.sbc-page .planet-position b { color:#092f73 !important; }
+.sbc-page .sbc-planet-card em { color:#12643e !important; }.sbc-page .planet-context { color:#183d73 !important; }.sbc-page .sbc-planet-card small { color:#33445f !important; }
+.sbc-page .sbc-quick-stats div { background:#ffffff !important; }.sbc-page .sbc-quick-stats span,.sbc-page .sbc-quick-stats small { color:#33445f !important; }.sbc-page .sbc-quick-stats strong { color:#0b3477 !important; }
+.sbc-page .sbc-frame-title,.sbc-page .sbc-frame-title strong,.sbc-page .sbc-frame-title span { color:#10264d !important; }.sbc-page .sbc-frame-title strong:last-child { color:#8d2b20 !important; }
+.sbc-page .sbc-frame-band span,.sbc-page .sbc-frame-band small { color:#102d62 !important; background:#eef4ff !important; }
+.sbc-page .sbc-frame-side span { color:#14386e !important; background:#e5eefb !important; }
+.sbc-page .sbc-cell,.sbc-page .sbc-cell span,.sbc-page .sbc-cell strong,.sbc-page .sbc-cell small,.sbc-page .sbc-planet,.sbc-page .vedha-pada { color:#101a2d !important; text-shadow:0 0 1px #ffffff !important; }
+.sbc-page .sbc-cell { background:#ffffff !important; border-color:#64748b !important; }.sbc-page .sbc-cell.inner { background:#eef2f7 !important; }.sbc-page .sbc-cell.occupied { background:#d9f2e3 !important; }.sbc-page .sbc-cell.target { background:#fff0ad !important; }.sbc-page .sbc-cell.occupied.target { background:#c9ead6 !important; }
+.sbc-page .sbc-cell .sbc-planet.market-relevant { color:#064d80 !important; background:#cdeaff !important; }.sbc-page .sbc-cell.micro-selected { background:#ffe59a !important; outline-color:#9a5a00 !important; }
+.sbc-page .sbc-legend,.sbc-page .market-context,.sbc-page .market-context p,.sbc-page .sbc-calculation-time,.sbc-page .sbc-calculation-time em { color:#172033 !important; }
+.sbc-page .market-context { background:#edf5ff !important; border-color:#2c67a4 !important; }.sbc-page .market-context strong { color:#092f73 !important; }.sbc-page .market-context span { color:#183d73 !important; }
+.sbc-page .sbc-micro-tools,.sbc-page .sbc-micro-tools * { color:#12366f !important; background:#eaf1ff; }.sbc-page .sbc-micro-detail,.sbc-page .sbc-micro-detail * { color:#172033 !important; }.sbc-page .sbc-micro-detail { background:#fffdf0 !important; border-color:#2f5ca8 !important; }.sbc-page .sbc-micro-detail strong,.sbc-page .sbc-micro-detail b { color:#113d82 !important; }.sbc-page .micro-detail-grid div { background:#edf4ff !important; }
+.sbc-page .notice,.sbc-page .notice p,.sbc-page .notice strong { color:#172033 !important; opacity:1 !important; }.sbc-page .notice.warning { background:#fff3c4 !important; border-color:#996300 !important; }
+.sbc-page .tag { color:#102d62 !important; background:#e6efff !important; border-color:#6c88b5 !important; }
+.sbc-page .signal-up,.sbc-page .legend-green { color:#086b3c !important; }.sbc-page .signal-down,.sbc-page .legend-red { color:#a32020 !important; }.sbc-page .legend-gold { color:#8b5600 !important; }
