@@ -1775,3 +1775,15 @@ svg text { fill:#000000 !important; }
   .sbc-page .sbc-exact-pdf .sbc-frame-middle { grid-template-columns: minmax(0, 1fr); min-width: 0; }
   .sbc-page .sbc-exact-pdf .sbc-board { width: 100%; min-width: 0; }
 }
+
+/* The vertical side rails repeated the nakshatra list in 56px and were unreadable;
+   the board itself now carries every label, so the rails and the duplicate bottom band stay out of the screen view. */
+.sbc-page .sbc-exact-pdf .sbc-frame-middle { grid-template-columns: minmax(0, 1fr); }
+.sbc-page .sbc-exact-pdf .sbc-frame-side { display: none; }
+.sbc-page .sbc-exact-pdf .sbc-frame-bottom { display: none; }
+.sbc-page .sbc-exact-pdf .sbc-board { width: 100%; }
+@media print {
+  .sbc-page .sbc-exact-pdf .sbc-frame-middle { grid-template-columns: minmax(0, 1fr); }
+  .sbc-page .sbc-exact-pdf .sbc-frame-side,
+  .sbc-page .sbc-exact-pdf .sbc-frame-bottom { display: none; }
+}
