@@ -1750,3 +1750,28 @@ svg text { fill:#000000 !important; }
 .sbc-page .mer-page { color:#475569 !important; font-weight:800; }
 .sbc-page .mer-tag { background:#e2e8f0; color:#1f2937 !important; padding:1px 5px; font-weight:700; }
 .sbc-page .mer-live { color:#166534 !important; font-weight:900; }
+
+/* Readability: give the 9x9 board enough width so Hindi nakshatra names never break mid-word. */
+.sbc-page .sbc-layout > div:first-child { overflow-x: auto; }
+.sbc-page .sbc-board { min-width: 600px; }
+.sbc-page .sbc-cell { font-size: 11.5px; overflow-wrap: normal; word-break: keep-all; hyphens: none; padding: 4px 3px; }
+.sbc-page .sbc-cell > span { word-break: keep-all; overflow-wrap: normal; }
+.sbc-page .sbc-cell strong, .sbc-page .sbc-cell .sbc-planet { font-size: 10px; overflow-wrap: normal; word-break: keep-all; }
+.sbc-page .sbc-cell .sbc-planet small { font-size: 9px; }
+@media (max-width: 900px) { .sbc-page .sbc-board { min-width: 560px; } }
+
+/* Chart width balance: widen the chart column instead of squeezing 9 cells into 40px. */
+@media (min-width: 1100px) {
+  .sbc-page .sbc-layout { grid-template-columns: minmax(640px, 1.75fr) minmax(300px, .85fr); }
+}
+.sbc-page .sbc-exact-pdf .sbc-frame-middle { grid-template-columns: 56px minmax(0, 1fr) 56px; }
+.sbc-page .sbc-board { min-width: 0; }
+.sbc-page .sbc-cell { font-size: 10.5px; line-height: 1.25; }
+.sbc-page .sbc-cell > span { font-size: 10.5px; }
+.sbc-page .sbc-cell .sbc-planet { font-size: 9px; line-height: 1.2; }
+.sbc-page .sbc-cell .vedha-pada { font-size: 8px !important; line-height: 1.15 !important; padding: 1px 2px !important; margin-top: 1px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  /* Override the desktop side-rail track with the mobile single-column board. */
+  .sbc-page .sbc-exact-pdf .sbc-frame-middle { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  .sbc-page .sbc-exact-pdf .sbc-board { width: 100%; min-width: 0; }
+}
