@@ -1653,3 +1653,16 @@ svg text { fill:#000000 !important; }
 @media(max-width:1000px){ .sbc-planet-rail { grid-template-columns:repeat(9,140px); }.sbc-command-head { flex-direction:column; }.sbc-transit-clock { width:100%; }.sbc-quick-stats { grid-template-columns:repeat(2,1fr); } }
 @media(max-width:600px){ .sbc-command-center { padding:12px; }.sbc-command-head h2 { font-size:23px; }.sbc-legend-strip { font-size:12px; }.sbc-quick-stats { grid-template-columns:1fr 1fr; }.sbc-quick-stats strong { font-size:18px; }.sbc-paper-frame { overflow-x:auto; }.sbc-frame-middle { min-width:650px; } }
 .sbc-frame-band small { display:block; margin-left:2px; color:#315d9e; font-size:9px; font-weight:950; }
+
+/* Micro-level chart inspection */
+.sbc-micro-tools { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:8px 10px; margin-bottom:6px; border:1px solid #7d9bc7; background:#eaf1ff; color:#15366f; font-size:12px; font-weight:900; }
+.sbc-micro-tools label { display:flex; align-items:center; gap:7px; color:#1d3764; }.sbc-micro-tools input[type=range] { width:150px; accent-color:#1f5ca5; }.sbc-micro-tools b { min-width:40px; color:#a25808; }
+.sbc-micro-tools .text-button { padding:3px 7px; color:#184f96; font-size:12px; font-weight:900; }
+.sbc-paper-frame .sbc-cell { cursor:pointer; }.sbc-paper-frame .sbc-cell:hover { background:#d9e9ff !important; outline:2px solid #1f66ad; outline-offset:-2px; z-index:8; }.sbc-paper-frame .sbc-cell.micro-selected { outline:3px solid #c47f0a; outline-offset:-3px; background:#fff1b8 !important; z-index:7; }
+.sbc-micro-detail { margin-top:7px; padding:9px 10px; border:2px solid #2f5ca8; background:#fffdf0; color:#182f5e; font-size:12px; }.sbc-micro-detail > div:first-child { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }.sbc-micro-detail strong { color:#a25808; font-size:15px; }.sbc-micro-detail span,.sbc-micro-detail small { color:#2b4168; font-weight:750; }.micro-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:7px; }.micro-detail-grid div { padding:7px; border-left:4px solid #2f75c5; background:#edf4ff; }.micro-detail-grid b,.micro-detail-grid span { display:block; }.micro-detail-grid b { color:#173f83; margin-bottom:3px; }
+.sbc-board { --sbc-zoom:1; }.sbc-board > .sbc-grid,.sbc-board > .sbc-rays { transform:scale(var(--sbc-zoom)); transform-origin:center; }
+@media(max-width:700px){ .sbc-micro-tools { align-items:flex-start; flex-direction:column; }.sbc-micro-tools label { width:100%; }.sbc-micro-tools input[type=range] { flex:1; width:auto; }.micro-detail-grid { grid-template-columns:1fr; } }
+/* Supplied plate remains a subtle geometry guide behind live data; live cells stay readable above it. */
+.sbc-exact-pdf { isolation:isolate; }
+.sbc-exact-pdf .sbc-pdf-template { display:block; position:absolute; inset:52px 2%; width:96%; height:calc(100% - 104px); object-fit:contain; opacity:.075; filter:grayscale(1) contrast(1.25); pointer-events:none; z-index:0; }
+.sbc-exact-pdf > *:not(.sbc-pdf-template) { position:relative; z-index:1; }
