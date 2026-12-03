@@ -1782,6 +1782,14 @@ svg text { fill:#000000 !important; }
 .sbc-page .sbc-exact-pdf .sbc-frame-side { display: none; }
 .sbc-page .sbc-exact-pdf .sbc-frame-bottom { display: none; }
 .sbc-page .sbc-exact-pdf .sbc-board { width: 100%; }
+
+/* Arrows belong to the 9x9 grid only: overlapping the grid and the SVG in one grid row
+   keeps every vedha line inside the board, so the micro-detail text below stays readable. */
+.sbc-page .sbc-exact-pdf .sbc-board { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+.sbc-page .sbc-exact-pdf .sbc-micro-tools { grid-area: 1 / 1; }
+.sbc-page .sbc-exact-pdf .sbc-grid { grid-area: 2 / 1; }
+.sbc-page .sbc-exact-pdf .sbc-rays { grid-area: 2 / 1; position: relative; inset: auto; width: 100%; height: 100%; }
+.sbc-page .sbc-exact-pdf .sbc-micro-detail { grid-area: 3 / 1; }
 @media print {
   .sbc-page .sbc-exact-pdf .sbc-frame-middle { grid-template-columns: minmax(0, 1fr); }
   .sbc-page .sbc-exact-pdf .sbc-frame-side,
