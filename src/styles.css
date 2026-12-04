@@ -1795,3 +1795,91 @@ svg text { fill:#000000 !important; }
   .sbc-page .sbc-exact-pdf .sbc-frame-side,
   .sbc-page .sbc-exact-pdf .sbc-frame-bottom { display: none; }
 }
+
+/* Supplied reference plate mode: preserve the original A4 portrait composition.
+   The scan is the complete chart; the live layer is limited to its central 9x9 grid. */
+.sbc-page .sbc-exact-pdf {
+  aspect-ratio: 595 / 842;
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #1d2a20;
+  box-shadow: none;
+}
+.sbc-page .sbc-exact-pdf .sbc-pdf-template {
+  display: block;
+  opacity: 1;
+  object-fit: fill;
+  z-index: 0;
+}
+.sbc-page .sbc-exact-pdf .sbc-frame-title,
+.sbc-page .sbc-exact-pdf .sbc-frame-band,
+.sbc-page .sbc-exact-pdf .sbc-frame-side,
+.sbc-page .sbc-exact-pdf .sbc-micro-tools,
+.sbc-page .sbc-exact-pdf .sbc-micro-detail { display: none; }
+.sbc-page .sbc-exact-pdf .sbc-frame-middle {
+  position: absolute;
+  inset: 0;
+  display: block;
+  min-width: 0;
+  z-index: 1;
+}
+.sbc-page .sbc-exact-pdf .sbc-board {
+  position: absolute;
+  left: 15.5%;
+  top: 27.2%;
+  width: 69%;
+  height: 40.2%;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+.sbc-page .sbc-exact-pdf .sbc-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0 !important;
+  background: transparent;
+  border: 0;
+}
+.sbc-page .sbc-exact-pdf .sbc-rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  grid-area: auto;
+}
+.sbc-page .sbc-exact-pdf .sbc-cell {
+  min-height: 0;
+  height: auto;
+  padding: 2px 1px;
+  background: transparent;
+  border-color: transparent;
+  color: #10251a;
+  font-size: clamp(7px, 1vw, 11px);
+}
+.sbc-page .sbc-exact-pdf .sbc-cell.inner { background: transparent; }
+.sbc-page .sbc-exact-pdf .sbc-cell.target { background: rgba(255, 215, 86, .28); }
+.sbc-page .sbc-exact-pdf .sbc-cell.market-target { outline: 2px solid #1670a6; outline-offset: -3px; }
+.sbc-page .sbc-exact-pdf .sbc-cell.source-cell { outline: 2px solid #a33b2e; outline-offset: -3px; }
+.sbc-page .sbc-exact-pdf .sbc-cell > span { display: none; }
+.sbc-page .sbc-exact-pdf .sbc-cell strong,
+.sbc-page .sbc-exact-pdf .sbc-cell .sbc-planet,
+.sbc-page .sbc-exact-pdf .sbc-cell > small {
+  color: #071d12 !important;
+  text-shadow: 0 1px 2px #fff, 0 -1px 2px #fff;
+}
+.sbc-page .sbc-exact-pdf .sbc-cell .sbc-planet { font-size: clamp(7px, 1vw, 12px); }
+.sbc-page .sbc-exact-pdf .sbc-cell .vedha-pada { font-size: clamp(6px, .8vw, 9px) !important; }
+@media (max-width: 760px) {
+  .sbc-page .sbc-exact-pdf { max-width: 100%; }
+  .sbc-page .sbc-exact-pdf .sbc-board { left: 15.5%; top: 27.2%; width: 69%; height: 40.2%; }
+}
