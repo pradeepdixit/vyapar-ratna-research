@@ -48,7 +48,7 @@ export default function NativeSbcPlate({
   const liveTargets = new Set(current.map(vedha => vedha.target));
   const sourceNames = new Set(current.map(vedha => vedha.source));
   const tableRows = ['नक्षत्र संख्या', 'नक्षत्र पाद', 'राशि', 'अंश', 'कला', 'वर्ण', 'वर्ण संख्या'];
-  const sampleCells = SBC_NAKSHATRAS.slice(0, 9);
+  const sampleCells = SBC_NAKSHATRAS;
 
   return <section className="native-sbc-plate" aria-label="Native Sarvatobhadra Chakra live plate">
     <header className="native-plate-heading"><strong>सर्वतोभद्रचक्र</strong><span>पूर्व दिशा</span><em>LIVE · 9 ग्रह · {current.length} वेध</em></header>
@@ -82,7 +82,7 @@ export default function NativeSbcPlate({
       </div>
       <div className="native-side-table">{['राशि', 'अंश', 'कला', 'गति', 'वक्री', 'वेध', 'पाद'].map((label, index) => <div key={label}><b>{label}</b><span>{index === 0 ? 'मेष · वृषभ · मिथुन' : index === 1 ? '00°–30°' : index === 2 ? '00′–60′' : index === 3 ? 'live / दिन' : index === 4 ? '℞ / मार्गी' : index === 5 ? 'वाम · सम्मुख · दक्षिण' : '1 · 2 · 3 · 4'}</span></div>)}</div>
     </div>
-    <div className="native-plate-table native-bottom-table"><div className="native-label">दृष्टि / वेध परिणाम</div>{['वाम', 'सम्मुख', 'दक्षिण', 'शुभ', 'क्रूर', 'मिश्र', 'नवांश'].map(label => <div className="native-value" key={label}>{label}</div>)}</div>
+    <div className="native-plate-table native-bottom-table"><div className="native-label">दृष्टि / वेध परिणाम</div>{SBC_NAKSHATRAS.map((label, index) => <div className="native-value" key={label}>{['वाम', 'सम्मुख', 'दक्षिण', 'शुभ', 'क्रूर', 'मिश्र', 'नवांश'][index % 7]}</div>)}</div>
     <footer className="native-plate-footer"><span>Source: live Swiss Ephemeris / Lahiri snapshot</span><span>बिना background image · native HTML/SVG geometry</span></footer>
   </section>;
 }
