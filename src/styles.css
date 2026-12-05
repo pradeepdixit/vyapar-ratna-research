@@ -1901,6 +1901,14 @@ svg text { fill:#000000 !important; }
   font-family: Georgia, 'Noto Serif Devanagari', serif;
 }
 .native-plate-heading { display:flex; align-items:baseline; justify-content:space-between; gap:.5rem; border-bottom:1px solid #6f5b40; padding-bottom:.35rem; }
+.native-filter-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; border:1px solid #806d50; background:#ead9b7; font:600 clamp(5px,1.05vw,7px)/1.15 system-ui,sans-serif; }
+.native-filter-strip span { min-width:0; padding:.22rem .28rem; border-right:1px solid #bda987; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.native-filter-strip b { display:block; color:#6b1d16; font-size:.9em; }
+.native-value.red,.native-value.green,.native-value.gold { font-weight:700; }
+.native-value.red { color:#8f1d1d; background:#f2c9c2; }
+.native-value.green { color:#155e35; background:#d7ead9; }
+.native-value.gold { color:#805d00; background:#f4e4a5; }
+
 .native-plate-heading strong { font-size: clamp(17px, 3.5vw, 25px); }
 .native-plate-heading span { font-size: clamp(8px, 1.65vw, 12px); }
 .native-plate-heading em { font: 600 clamp(7px,1.35vw,10px)/1.1 system-ui,sans-serif; color:#7f1d1d; font-style:normal; }
