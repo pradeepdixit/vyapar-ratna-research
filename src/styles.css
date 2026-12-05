@@ -1952,3 +1952,9 @@ svg text { fill:#000000 !important; }
   .native-center-caption { display:block; }
   .native-center-caption span { display:block; margin-top:2px; text-align:left; }
 }
+
+.sbc-excel-table { border:1px solid #6f5b40; background:#fffdf5; }
+.sbc-excel-table table { min-width:1450px; font-size:.78rem; }
+.sbc-excel-table th { position:sticky; top:0; z-index:1; background:#ead9b7; color:#2e251c; white-space:nowrap; }
+.sbc-excel-table td { white-space:nowrap; vertical-align:top; }
+.active-window-line { margin:.45rem 0; padding:.4rem .55rem; border-left:3px solid #1b5e89; background:#edf5fa; color:#18384e; font-size:.86rem; }
