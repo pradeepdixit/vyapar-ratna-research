@@ -1968,13 +1968,16 @@ svg text { fill:#000000 !important; }
 .direction-band-title strong { font-size:1.1rem; }
 .direction-band-title span { color:#745b38; font-size:.82rem; }
 .direction-table { overflow-x:auto; }
-.direction-row { display:grid; grid-template-columns:150px repeat(28,minmax(84px,1fr)); min-width:2500px; }
-.direction-row > * { min-height:42px; padding:.38rem .28rem; border-right:1px solid #cdb993; border-bottom:1px solid #cdb993; font-size:.74rem; text-align:center; overflow-wrap:anywhere; white-space:pre-line; line-height:1.35; }
-.direction-row b { background:#f0e2c4; text-align:left; position:sticky; left:0; z-index:2; color:#4e3921; }
-.direction-head span { background:#e3cea2; font-weight:700; }
-.direction-row span.good { background:#dceedd; color:#14532d; font-weight:700; }
-.direction-row span.bad { background:#f4d2cc; color:#8b1e18; font-weight:700; }
-.direction-row span.mixed { background:#f5e5ae; color:#765400; font-weight:700; }
+.direction-table table { border-collapse:collapse; min-width:6200px; table-layout:fixed; }
+.direction-table th,.direction-table td { min-width:54px; min-height:42px; padding:.38rem .22rem; border-right:1px solid #cdb993; border-bottom:1px solid #cdb993; font-size:.68rem; text-align:center; vertical-align:middle; overflow-wrap:anywhere; white-space:pre-line; line-height:1.28; }
+.direction-table thead th { background:#e3cea2; color:#4e3921; font-weight:700; position:sticky; top:0; z-index:2; }
+.direction-table thead th:first-child,.direction-table tbody th { width:150px; min-width:150px; background:#f0e2c4; text-align:left; position:sticky; left:0; z-index:3; color:#4e3921; }
+.direction-table .star-group { min-width:216px; font-size:.73rem; }
+.direction-table .pada-head { min-width:54px; font-size:.58rem; }
+.direction-table td.good { background:#dceedd; color:#14532d; font-weight:700; }
+.direction-table td.bad { background:#f4d2cc; color:#8b1e18; font-weight:700; }
+.direction-table td.mixed { background:#f5e5ae; color:#765400; font-weight:700; }
+.direction-table td.live-pada { box-shadow:inset 0 0 0 2px #075985; background:#d9eefb; font-weight:800; }
 .directional-middle { display:grid; grid-template-columns:minmax(150px,.42fr) minmax(430px,1.6fr) minmax(150px,.42fr); gap:1rem; align-items:start; }
 .vertical-band { margin:0; min-width:0; }
 .vertical-band-table { overflow-x:auto; }
