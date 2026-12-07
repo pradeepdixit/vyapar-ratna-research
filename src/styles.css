@@ -2010,3 +2010,19 @@ svg text { fill:#000000 !important; }
 .directional-detail h2 { margin-top:0; }
 @media(max-width:900px){ .directional-middle { grid-template-columns:1fr; }.planet-live-list { grid-template-columns:1fr 1fr; } }
 @media(max-width:600px){ .direction-band-title { align-items:flex-start; flex-direction:column; gap:.2rem; }.planet-live-list { grid-template-columns:1fr; }.directional-center { padding:.4rem; } }
+
+/* Focused live-vedha table */
+.sbc-live-vedha-page { max-width:1500px; margin:0 auto; color:#2d251c; }
+.live-vedha-note { margin:1rem 0; padding:.8rem 1rem; border:1px solid #b99a67; background:#fff7e7; color:#594224; line-height:1.7; }
+.live-vedha-panel { border:1px solid #806d50; background:#fffdf5; padding:.65rem; }
+.live-vedha-table-wrap { overflow-x:auto; }
+.live-vedha-table { border-collapse:collapse; min-width:1900px; width:100%; table-layout:fixed; }
+.live-vedha-table th,.live-vedha-table td { border:1px solid #cdb993; padding:.55rem .42rem; min-width:100px; text-align:center; vertical-align:middle; font-size:.78rem; line-height:1.4; white-space:nowrap; }
+.live-vedha-table th { background:#e3cea2; color:#4e3921; font-weight:750; position:sticky; top:0; z-index:1; }
+.live-vedha-table td { background:#fffaf0; }
+.live-vedha-table .planet-cell { background:#f0e2c4; color:#184c70; font-weight:750; position:sticky; left:0; z-index:2; }
+.live-vedha-table .vedha-malefic { background:#f4d2cc; color:#8b1e18; font-weight:750; }
+.live-vedha-table .vedha-benefic { background:#dceedd; color:#14532d; font-weight:750; }
+.live-vedha-table .vedha-mixed { background:#f5e5ae; color:#765400; font-weight:750; }
+.empty-vedha-row { padding:2rem !important; color:#6d5a3e; }
+.live-vedha-footer { margin-top:.8rem; padding:.7rem .9rem; border-top:1px solid #cdb993; color:#594224; font-size:.82rem; }
