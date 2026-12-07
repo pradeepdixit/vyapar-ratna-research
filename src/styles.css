@@ -1969,7 +1969,7 @@ svg text { fill:#000000 !important; }
 .direction-band-title span { color:#745b38; font-size:.82rem; }
 .direction-table { overflow-x:auto; }
 .direction-row { display:grid; grid-template-columns:150px repeat(28,minmax(84px,1fr)); min-width:2500px; }
-.direction-row > * { min-height:42px; padding:.38rem .28rem; border-right:1px solid #cdb993; border-bottom:1px solid #cdb993; font-size:.74rem; text-align:center; overflow-wrap:anywhere; }
+.direction-row > * { min-height:42px; padding:.38rem .28rem; border-right:1px solid #cdb993; border-bottom:1px solid #cdb993; font-size:.74rem; text-align:center; overflow-wrap:anywhere; white-space:pre-line; line-height:1.35; }
 .direction-row b { background:#f0e2c4; text-align:left; position:sticky; left:0; z-index:2; color:#4e3921; }
 .direction-head span { background:#e3cea2; font-weight:700; }
 .direction-row span.good { background:#dceedd; color:#14532d; font-weight:700; }
@@ -1977,11 +1977,13 @@ svg text { fill:#000000 !important; }
 .direction-row span.mixed { background:#f5e5ae; color:#765400; font-weight:700; }
 .directional-middle { display:grid; grid-template-columns:minmax(150px,.42fr) minmax(430px,1.6fr) minmax(150px,.42fr); gap:1rem; align-items:start; }
 .vertical-band { margin:0; min-width:0; }
-.vertical-band-table > div { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #cdb993; min-height:180px; padding:.4rem; gap:.22rem .35rem; align-items:start; }
-.vertical-band-table b { grid-column:1 / -1; color:#5b4123; font-size:.78rem; border-bottom:1px solid #d7c5a4; padding-bottom:.2rem; }
-.vertical-band-table span,.vertical-band-table small { font-size:.65rem; line-height:1.25; overflow-wrap:anywhere; }
-.vertical-band-table span strong { color:#5b4123; }
-.vertical-band-table small { grid-column:1 / -1; color:#24557c; }
+.vertical-band-table { overflow-x:auto; }
+.vertical-band-table table { border-collapse:collapse; min-width:1180px; width:100%; table-layout:fixed; }
+.vertical-band-table th,.vertical-band-table td { border-right:1px solid #cdb993; border-bottom:1px solid #cdb993; padding:.3rem .24rem; font-size:.63rem; line-height:1.35; text-align:center; vertical-align:top; white-space:pre-line; overflow-wrap:anywhere; }
+.vertical-band-table thead th { background:#e3cea2; color:#4e3921; font-size:.66rem; position:sticky; top:0; z-index:1; }
+.vertical-band-table tbody th { background:#f0e2c4; color:#5b4123; width:10%; }
+.vertical-band-table td:nth-child(2),.vertical-band-table td:nth-child(3),.vertical-band-table td:nth-child(4),.vertical-band-table td:nth-child(5) { background:#fffaf0; }
+.vertical-band-table td:nth-child(10) { color:#24557c; font-weight:700; }
 .directional-center { border:2px solid #594731; background:#fffaf0; padding:.7rem; min-width:0; }
 .directional-center header { display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; border-bottom:1px solid #b99a67; padding-bottom:.45rem; margin-bottom:.7rem; }
 .directional-center header strong { font-size:1.3rem; }
@@ -2003,5 +2005,5 @@ svg text { fill:#000000 !important; }
 .planet-live-list { display:grid; grid-template-columns:repeat(3,1fr); gap:.3rem; margin-top:.7rem; padding-top:.55rem; border-top:1px solid #cdb993; font-size:.68rem; }
 .directional-detail { margin:1rem 0; padding:1rem; border:1px solid #806d50; background:#fffdf5; }
 .directional-detail h2 { margin-top:0; }
-@media(max-width:900px){ .directional-middle { grid-template-columns:1fr; }.vertical-band-table { display:grid; grid-template-columns:repeat(2,1fr); }.planet-live-list { grid-template-columns:1fr 1fr; } }
-@media(max-width:600px){ .direction-band-title { align-items:flex-start; flex-direction:column; gap:.2rem; }.vertical-band-table { grid-template-columns:1fr; }.planet-live-list { grid-template-columns:1fr; }.directional-center { padding:.4rem; } }
+@media(max-width:900px){ .directional-middle { grid-template-columns:1fr; }.planet-live-list { grid-template-columns:1fr 1fr; } }
+@media(max-width:600px){ .direction-band-title { align-items:flex-start; flex-direction:column; gap:.2rem; }.planet-live-list { grid-template-columns:1fr; }.directional-center { padding:.4rem; } }
