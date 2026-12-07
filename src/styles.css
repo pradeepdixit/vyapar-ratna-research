@@ -1977,9 +1977,10 @@ svg text { fill:#000000 !important; }
 .direction-row span.mixed { background:#f5e5ae; color:#765400; font-weight:700; }
 .directional-middle { display:grid; grid-template-columns:minmax(150px,.42fr) minmax(430px,1.6fr) minmax(150px,.42fr); gap:1rem; align-items:start; }
 .vertical-band { margin:0; min-width:0; }
-.vertical-band-table > div { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #cdb993; min-height:84px; padding:.35rem; gap:.35rem; align-items:center; }
-.vertical-band-table b { color:#5b4123; font-size:.78rem; }
-.vertical-band-table span,.vertical-band-table small { font-size:.68rem; overflow-wrap:anywhere; }
+.vertical-band-table > div { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid #cdb993; min-height:180px; padding:.4rem; gap:.22rem .35rem; align-items:start; }
+.vertical-band-table b { grid-column:1 / -1; color:#5b4123; font-size:.78rem; border-bottom:1px solid #d7c5a4; padding-bottom:.2rem; }
+.vertical-band-table span,.vertical-band-table small { font-size:.65rem; line-height:1.25; overflow-wrap:anywhere; }
+.vertical-band-table span strong { color:#5b4123; }
 .vertical-band-table small { grid-column:1 / -1; color:#24557c; }
 .directional-center { border:2px solid #594731; background:#fffaf0; padding:.7rem; min-width:0; }
 .directional-center header { display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; border-bottom:1px solid #b99a67; padding-bottom:.45rem; margin-bottom:.7rem; }
