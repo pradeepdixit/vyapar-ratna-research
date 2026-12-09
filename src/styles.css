@@ -2030,3 +2030,49 @@ svg text { fill:#000000 !important; }
 .live-vedha-info { margin-top:1rem; }
 .live-vedha-info .live-vedha-note { margin:0; }
 .live-vedha-meta { display:flex; flex-wrap:wrap; gap:.65rem 1.2rem; margin-top:.65rem; padding:.75rem .9rem; border:1px solid #cdb993; background:#fffaf0; color:#594224; font-size:.82rem; line-height:1.6; }
+
+/* Native PDF-like four-direction SBC plate */
+.sbc-pdf-page { max-width:1600px; margin:0 auto; color:#2d251c; }
+.sbc-pdf-heading { display:block; }
+.pdf-direction { border:1px solid #66523a; background:#fffdf5; margin:1rem 0; }
+.pdf-direction h2 { margin:0; padding:.55rem .8rem; background:#ead9b7; border-bottom:1px solid #806d50; color:#3d2e1e; font-size:1rem; }
+.pdf-horizontal-scroll,.pdf-side-scroll { overflow:auto; }
+.pdf-horizontal table { border-collapse:collapse; min-width:6400px; table-layout:fixed; }
+.pdf-horizontal th,.pdf-horizontal td { border:1px solid #a99573; min-width:52px; padding:.28rem .18rem; text-align:center; vertical-align:middle; font-size:.61rem; line-height:1.25; white-space:pre-line; overflow-wrap:anywhere; }
+.pdf-horizontal thead th { background:#e3cea2; color:#4e3921; position:sticky; top:0; z-index:2; }
+.pdf-horizontal thead th:first-child,.pdf-horizontal tbody th { width:135px; min-width:135px; background:#f0e2c4; position:sticky; left:0; z-index:3; text-align:left; color:#4e3921; }
+.pdf-horizontal thead th:not(:first-child) { min-width:208px; }
+.pdf-horizontal td.benefic,.pdf-side td.benefic { background:#dceedd; color:#14532d; }
+.pdf-horizontal td.malefic,.pdf-side td.malefic { background:#f4d2cc; color:#8b1e18; }
+.pdf-horizontal td.mixed,.pdf-side td.mixed { background:#f5e5ae; color:#765400; }
+.pdf-live-pada { box-shadow:inset 0 0 0 2px #075985; background:#d9eefb !important; font-weight:700; }
+.pdf-middle { display:grid; grid-template-columns:minmax(280px,.8fr) minmax(480px,1.4fr) minmax(280px,.8fr); gap:1rem; align-items:start; }
+.pdf-side { margin:0; min-width:0; }
+.pdf-side table { border-collapse:collapse; min-width:1100px; width:100%; table-layout:fixed; }
+.pdf-side th,.pdf-side td { border:1px solid #a99573; padding:.28rem .22rem; text-align:center; vertical-align:top; font-size:.6rem; line-height:1.25; white-space:pre-line; overflow-wrap:anywhere; }
+.pdf-side thead th { background:#e3cea2; color:#4e3921; position:sticky; top:0; z-index:2; }
+.pdf-side tbody th { width:20%; background:#f0e2c4; color:#4e3921; }
+.pdf-side td span,.pdf-side td small { display:block; }
+.pdf-side td b { display:block; color:#543b20; }
+.pdf-planet,.pdf-vedha-link { display:block; width:100%; border:0; padding:.08rem; background:transparent; color:#075985; font-size:.62rem; font-weight:750; cursor:pointer; }
+.pdf-vedha-link { color:#8b1e18; text-decoration:underline; }
+.pdf-center { border:2px solid #594731; background:#fffaf0; padding:.65rem; min-width:0; }
+.pdf-center h2 { margin:0 0 .6rem; padding:0 0 .45rem; border-bottom:1px solid #b99a67; font-size:1.05rem; }
+.pdf-board { position:relative; display:grid; grid-template-columns:repeat(9,1fr); aspect-ratio:1; border:1px solid #4f402d; }
+.pdf-board-cell { position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; border:0; border-right:1px solid #a99573; border-bottom:1px solid #a99573; padding:2px; overflow:hidden; background:#fffaf0; cursor:pointer; text-align:center; }
+.pdf-board-cell::before,.pdf-board-cell::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:.55; background:linear-gradient(45deg,transparent 49%,#b39a70 50%,transparent 51%); }
+.pdf-board-cell::after { background:linear-gradient(-45deg,transparent 49%,#b39a70 50%,transparent 51%); }
+.pdf-board-cell > span,.pdf-board-cell > b { position:relative; z-index:1; font-size:clamp(6px,1vw,11px); line-height:1.05; }
+.pdf-board-cell > b { color:#10456a; margin-top:2px; }
+.pdf-board-cell small { display:block; font-size:.75em; color:#543b20; }
+.pdf-board-cell.outer { background:#f1e3c5; }
+.pdf-board-cell.benefic { background:#dceedd; }.pdf-board-cell.malefic { background:#f4d2cc; }.pdf-board-cell.mixed { background:#f5e5ae; }
+.pdf-arrow { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; }
+.pdf-legend,.pdf-bottom-note { margin-top:.55rem; padding:.6rem .8rem; border:1px solid #cdb993; background:#fffaf0; color:#594224; font-size:.76rem; }
+.pdf-vedha-detail { margin:1rem 0; padding:1rem; border:2px solid #594731; background:#fffaf0; }
+.pdf-vedha-detail h2 { margin:0 0 .7rem; font-size:1.1rem; }
+.pdf-detail-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.55rem; margin-bottom:.8rem; }
+.pdf-detail-grid span { display:flex; flex-direction:column; gap:.2rem; padding:.55rem; border:1px solid #cdb993; background:#fffdf5; font-size:.78rem; }
+.pdf-detail-grid b { color:#6b4c28; font-size:.68rem; }
+@media(max-width:1050px){.pdf-middle{grid-template-columns:1fr}.pdf-side{margin:1rem 0}.pdf-detail-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.pdf-detail-grid{grid-template-columns:1fr}.pdf-horizontal table{min-width:6400px}.pdf-center{padding:.4rem}}
