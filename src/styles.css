@@ -2076,3 +2076,13 @@ svg text { fill:#000000 !important; }
 .pdf-detail-grid b { color:#6b4c28; font-size:.68rem; }
 @media(max-width:1050px){.pdf-middle{grid-template-columns:1fr}.pdf-side{margin:1rem 0}.pdf-detail-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.pdf-detail-grid{grid-template-columns:1fr}.pdf-horizontal table{min-width:6400px}.pdf-center{padding:.4rem}}
+
+/* Isolated full supplied SBC Google Sites package */
+.sbc-package-host{width:100%;max-width:1500px;margin:0 auto;padding:24px 0 48px;min-width:0}
+.sbc-package-host-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:18px;padding:22px 24px;background:#fff;border:1px solid var(--border,#ddd);border-radius:16px;box-shadow:0 8px 24px rgba(26,41,58,.07)}
+.sbc-package-host-head h1{margin:6px 0 8px;font-size:clamp(24px,3vw,42px);line-height:1.08;color:#14283d}
+.sbc-package-host-head p{margin:0;max-width:850px;color:#40556b;line-height:1.65;font-size:15px}
+.sbc-package-host-head .tag{white-space:nowrap;margin-top:4px}
+.sbc-package-frame-wrap{width:100%;height:min(78vh,980px);min-height:680px;overflow:hidden;background:#fff;border:1px solid #c8d1d9;border-radius:16px;box-shadow:0 12px 32px rgba(16,35,55,.12)}
+.sbc-package-frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:#fff}
+@media(max-width:700px){.sbc-package-host{padding:12px 0 28px}.sbc-package-host-head{display:block;padding:17px 15px;border-radius:12px}.sbc-package-host-head h1{font-size:27px}.sbc-package-host-head p{font-size:14px}.sbc-package-host-head .tag{display:inline-block;margin-top:13px;white-space:normal}.sbc-package-frame-wrap{height:82vh;min-height:620px;border-radius:10px}}
